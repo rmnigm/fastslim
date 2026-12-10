@@ -316,6 +316,29 @@ fn zero_curvature_coordinate_is_left_at_zero() {
 }
 
 #[test]
+fn subnormal_curvature_overflow_stays_finite_and_unconverged() {
+    // P_00 = 1e300, P_01 = 1e-10 and P_11 = 1e-320 (subnormal > 0), so with
+    // beta = 0 the exact step P_01 / P_11 = 1e310 overflows f64.
+    let x = vec![vec![1e150, 1e-160]];
+    for max_iter in [1, 10] {
+        let out = fit(
+            &x,
+            SlimParams {
+                lambd: 0.0,
+                beta: 0.0,
+                max_iter,
+                tol: 1e-4,
+                n_threads: Some(1),
+            },
+        );
+        check_invariants(&out);
+        assert!(out.data.iter().all(|v| v.is_finite()));
+        assert_eq!(out.indptr[0], out.indptr[1], "item 0 must stay finite");
+        assert!(!out.converged[0], "max_iter={max_iter}");
+    }
+}
+
+#[test]
 fn item_with_small_norm_is_not_skipped() {
     // P_00 = 3 < lambd^2 = 4, yet P_01 = 3 >= lambd, so w_10 = 1/10.5 > 0.
     let mut x = vec![vec![0.0; 3]; 10];
@@ -430,6 +453,18 @@ fn rejects_invalid_input() {
         SlimParams { tol: -1.0, ..ok },
         SlimParams {
             lambd: f64::NAN,
+            ..ok
+        },
+        SlimParams {
+            lambd: f64::INFINITY,
+            ..ok
+        },
+        SlimParams {
+            beta: f64::INFINITY,
+            ..ok
+        },
+        SlimParams {
+            tol: f64::INFINITY,
             ..ok
         },
         SlimParams {
