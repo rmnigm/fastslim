@@ -45,7 +45,7 @@ jobs:
           # `auto` picks the newest manylinux the current Rust toolchain can
           # target (manylinux_2_28 today) and falls back if that is unavailable.
           manylinux: auto
-          args: --release --out dist
+          args: --release --strip --out dist
           sccache: "true"
       - name: Smoke-test wheel
         shell: bash
@@ -90,6 +90,7 @@ jobs:
           "$PY" -m pip install --upgrade pip
           "$PY" -m pip install dist/*.whl
           "$PY" -c "import fastslim, numpy, scipy; print(fastslim.__version__)"
+          "$PY" -c "import fastslim, pathlib, re, subprocess; so = next(pathlib.Path(fastslim.__file__).parent.glob('native*.so')); out = subprocess.check_output(['otool', '-l', str(so)], text=True); offs = [int(m) for m in re.findall(r'^\s*stroff\s+(\d+)$', out, re.M)]; assert offs and all(o % 8 == 0 for o in offs), f'misaligned stroff: {offs}'"
       - uses: actions/upload-artifact@v7
         with:
           name: wheel-macos-universal2
