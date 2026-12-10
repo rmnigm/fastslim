@@ -68,8 +68,8 @@ PYO3_PYTHON=$(pwd)/.venv/bin/python cargo test
 ```
 
 Correctness tests assert against something independent of the Rust code — the KKT
-conditions, the naive dense solver in `tests/conftest.py`, or arithmetic worked out by
-hand — so that a self-consistent regression still gets caught. New solver behaviour
+conditions in `tests/conftest.py`, arithmetic worked out by hand, or MovieLens ranking
+metrics — so that a self-consistent regression still gets caught. New solver behaviour
 should come with a test in that style, not one that records whatever the code currently
 prints.
 
