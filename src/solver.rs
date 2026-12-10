@@ -139,7 +139,7 @@ fn cd_pass<I: Iterator<Item = usize>>(
         let c = r[t] + diag_k * w[t];
         let w_new = ((c - lambd) / denom).max(0.0);
         let delta = w_new - w[t];
-        if delta != 0.0 {
+        if delta != 0.0 && w_new.is_finite() {
             w[t] = w_new;
             let (nb_idx, nb_val) = gram.row(k);
             for (&j, &v) in nb_idx.iter().zip(nb_val) {
@@ -361,14 +361,17 @@ fn validate(
             data[bad]
         ));
     }
-    if params.lambd.is_nan() || params.lambd < 0.0 {
-        return err(format!("lambd must be >= 0, got {}", params.lambd));
+    if !params.lambd.is_finite() || params.lambd < 0.0 {
+        return err(format!(
+            "lambd must be finite and >= 0, got {}",
+            params.lambd
+        ));
     }
-    if params.beta.is_nan() || params.beta < 0.0 {
-        return err(format!("beta must be >= 0, got {}", params.beta));
+    if !params.beta.is_finite() || params.beta < 0.0 {
+        return err(format!("beta must be finite and >= 0, got {}", params.beta));
     }
-    if params.tol.is_nan() || params.tol < 0.0 {
-        return err(format!("tol must be >= 0, got {}", params.tol));
+    if !params.tol.is_finite() || params.tol < 0.0 {
+        return err(format!("tol must be finite and >= 0, got {}", params.tol));
     }
     if params.n_threads == Some(0) {
         return err("n_threads must be >= 1 or None".to_string());
