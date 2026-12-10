@@ -98,6 +98,14 @@ jobs:
         run: uv sync
       - name: Run tests
         run: uv run pytest -q -m "not slow"
+      - name: Check Mach-O LINKEDIT alignment
+        if: runner.os == 'macOS'
+        run: >
+          uv run python -c "import fastslim, pathlib, re, subprocess;
+          so = next(pathlib.Path(fastslim.__file__).parent.glob('native*.so'));
+          out = subprocess.check_output(['otool', '-l', str(so)], text=True);
+          offs = [int(m) for m in re.findall(r'^\s*stroff\s+(\d+)$', out, re.M)];
+          assert offs and all(o % 8 == 0 for o in offs), f'misaligned stroff: {offs}'"
 
   integration-test:
     name: Integration tests (slow)

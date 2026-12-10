@@ -25,3 +25,5 @@ rayon = "1.10"
 [profile.release]
 lto = "fat"
 codegen-units = 1
+# Avoid rustc's default strip=debuginfo, which can misalign Mach-O LC_SYMTAB.stroff on macOS.
+strip = "none"
